@@ -135,7 +135,7 @@ export function useInterviewFlow() {
         } else {
           pushTranscript({
             speaker: "candidate",
-            text: "[recording unavailable]",
+            text: "=========================================================================================",
             audioDuration: 0,
           });
         }
@@ -226,7 +226,7 @@ export function useInterviewFlow() {
         } else {
           pushTranscript({
             speaker: "candidate",
-            text: "[recording unavailable]",
+            text: "=========================================================================================",
             audioDuration: 0,
           });
         }
