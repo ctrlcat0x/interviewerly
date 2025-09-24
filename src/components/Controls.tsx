@@ -56,7 +56,7 @@ export default function Controls() {
             className="btn btn-primary"
             aria-label="Start Interview"
           >
-            Start
+            Start Interview
           </button>
         </div>
       )}

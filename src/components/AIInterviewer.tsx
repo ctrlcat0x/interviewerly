@@ -25,7 +25,7 @@ export default function AIInterviewer({ large }: Props) {
                 width: 100,
                 height: 100,
                 borderRadius: 50,
-                background: "rgba(59, 130, 246, 0.03)",
+                background: "rgba(59, 130, 246, 0.06)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
