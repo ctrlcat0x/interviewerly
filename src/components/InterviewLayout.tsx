@@ -1,29 +1,119 @@
+"use client";
+
 import React from "react";
 import AIInterviewer from "./AIInterviewer";
-import CandidateView from "./CandidateView";
+import { CandidateView } from "./CandidateView";
 import Controls from "./Controls";
 
 export default function InterviewLayout() {
+
   return (
     <div
-      className="min-h-screen flex flex-col"
-      style={{ backgroundColor: "var(--bg)" }}
+      className="flex flex-col bg-dark-900 text-white"
+      style={{
+        minHeight: "100vh",
+        paddingLeft: "10vw",
+        paddingRight: "10vw",
+        boxSizing: "border-box",
+        display: "flex",
+        flexDirection: "column",
+        overflow: "hidden",
+      }}
     >
-      <header
-        className="flex items-center justify-between px-6 py-3"
-        style={{ backgroundColor: "var(--surface)" }}
-      >
-        <h1 className="text-xl font-semibold" style={{ color: "var(--fg)" }}>
-          Interviewerly
-        </h1>
-        <Controls />
+      <header className="flex items-center justify-between p-6">
+        <div style={{ fontFamily: "sans-serif", fontSize: 24, display: "flex", alignItems: "center", gap: 12 }}>
+          <img src="/logo.png" alt="IAPPC" style={{ width: 24, height: 24, filter: "invert(1)" }} />
+          <span>Interviewerly</span>
+        </div>
+        <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+          <div
+            style={{
+              border: "2px solid rgba(59, 130, 246, 0.2)",
+              padding: "6px 10px",
+              borderRadius: 10,
+              opacity: 0.9,
+            }}
+          >
+           Mock interview for IAPPC
+          </div>
+          <Controls />
+        </div>
       </header>
 
-      <main className="flex-1 p-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <AIInterviewer />
-          <CandidateView />
+      <main className="flex-1 p-8 flex flex-col">
+        <div
+          style={{
+            padding: 48,
+            marginBottom: "5rem",
+            marginTop: "5rem",
+            flex: 1,
+          }}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6" >
+            <div
+              style={{
+                padding: 20,
+                background: "rgba(59, 130, 246, 0.03)", // blue-500 with low opacity
+                borderRadius: 18,
+                border: "2px solid rgba(59, 130, 246, 0.2)", // solid blue border
+              }}
+            >
+              <div
+                style={{
+                  background: "",
+                  padding: 24,
+                  height: 300,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  position: "relative",
+                  borderRadius: 14,
+                }}
+              >
+                <AIInterviewer large />
+              </div>
+            </div>
+
+            <div
+              style={{
+                padding: 20,
+                background: "rgba(16, 185, 129, 0.03)",
+                borderRadius: 18,
+                border: "2px solid rgba(16, 185, 129, 0.2)", // solid red border
+              }}
+            >
+              <div
+                style={{
+                  padding: 24,
+                  height: 300,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  position: "relative",
+                  borderRadius: 14,
+                }}
+              >
+                <CandidateView large />
+              </div>
+
+              {/* Controls removed from under user box per request */}
+            </div>
+          </div>
         </div>
+
+        <footer
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            paddingTop: "10rem",
+          }}
+        >
+          <div style={{ opacity: 0.5, fontStyle: "italic" }}>
+            This is an AI assisted mock interview, transcript will be available
+            after it ends
+          </div>
+        </footer>
       </main>
     </div>
   );

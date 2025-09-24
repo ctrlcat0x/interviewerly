@@ -11,14 +11,17 @@ export function useAudioStream() {
   const audioIndex = useRef(0);
 
   const questions = [
-    { text: "Tell me about yourself.", file: "/interview-question.mp3" },
     {
-      text: "Why are you interested in this role?",
-      file: "/interview-question.mp3",
+      text: "This is an AI powered mock interview for IAPPC, so tell me about yourself",
+      file: "/line1.mp3",
     },
     {
-      text: "Describe a challenge you overcame.",
-      file: "/interview-question.mp3",
+      text: "Now can you tell us how comfortable are you with developing programs in react and tailwind",
+      file: "/line2.mp3",
+    },
+    {
+      text: "Ok great that is some great insight you look like an ideal candidate. we will be in touch",
+      file: "/line3.mp3",
     },
   ];
 

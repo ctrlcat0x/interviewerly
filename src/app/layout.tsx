@@ -30,7 +30,7 @@ export default function RootLayout({
         <style
           dangerouslySetInnerHTML={{
             __html: `
-          :root { --bg: #0b0b0c; --surface: #0f1720; --card: #0b1220; --fg: #e6eef6; --muted: #9aa6b2; }
+          :root { --bg: #121212; --surface: #0f1720; --card: #0b1220; --fg: #e6eef6; --muted: #9aa6b2; }
           @media (prefers-color-scheme: light) { :root { --bg: #f3f4f6; --surface: #ffffff; --card: #ffffff; --fg: #0b1220; --muted: #6b7280; } }
           html,body,#__next { height:100%; }
           body { background-color: var(--bg); color: var(--fg); font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; }

@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "./layout-styles.css";
+@import "./panel-styles.css";
 
 @source '../**/*.{ts,tsx}';
 
@@ -42,6 +44,9 @@
   --color-ring: hsl(var(--ring));
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
+  --color-ai-accent: #64b5f6;
+  --color-user-accent: #81c784;
 
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
@@ -306,5 +311,110 @@
 
   body {
     @apply bg-background text-foreground;
+    /* Make the app fit the viewport height and add side padding to center content.
+       Avoid setting width:100vw together with padding (causes overflow). */
+    min-height: 100vh;
+    margin: 0;
+    padding-left: 10vw; /* 10% left padding */
+    padding-right: 10vw; /* 10% right padding */
+    overflow: hidden; /* hide any page scrollbars as requested */
   }
+}
+
+/* Import component styles */
+/* (single import; removed duplicate further below) */
+@import "./panel-styles.css";
+
+/* Global color tokens */
+:root {
+  --ai-border: #93c5fd; /* pale blue */
+  --user-border: #86efac; /* pale green */
+}
+
+.dark {
+  --ai-border: #7dd3fc; /* pale blue (dark) */
+  --user-border: #4ade80; /* pale green (dark) */
+}
+
+/* Basic animation keyframes */
+@keyframes pulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 1;
+  }
+  70% {
+    transform: scale(1.06);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Global layout */
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: 0 10vw;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* Utility classes */
+.pulse-ring {
+  animation: pulse 1.6s infinite ease-out;
+}
+
+/* Ripple/radiating rings around avatars */
+@keyframes ripple-ring {
+  0% {
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 0.6;
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(1.5);
+    opacity: 0.14;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.9);
+    opacity: 0.02;
+  }
+}
+
+.ring-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring-wrap .ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 170%;
+  height: 170%;
+  border-radius: 9999px;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+}
+
+/* Themed ring colors */
+.ring-ai .ring { border: 2px solid rgba(147, 197, 253, 0.35); }
+.ring-user .ring { border: 2px solid rgba(134, 239, 172, 0.35); }
+
+/* When active, stagger multiple rings for a continuous ripple */
+.ring-active .ring.r1 { animation: ripple-ring 1.6s ease-out infinite; }
+.ring-active .ring.r2 { animation: ripple-ring 1.6s ease-out 0.3s infinite; }
+.ring-active .ring.r3 { animation: ripple-ring 1.6s ease-out 0.6s infinite; }
+
+/* Base status badges */
+.sketch-badge {
+  border: 1px solid var(--foreground);
+  padding: 6px 10px;
+  border-radius: 10px;
+  opacity: 0.9;
 }

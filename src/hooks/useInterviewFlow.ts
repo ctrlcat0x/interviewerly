@@ -13,6 +13,7 @@ export function useInterviewFlow() {
     endInterview,
     pushTranscript,
     setTurn,
+    setTurnTimed,
     setAiPlaying,
     setMicActive,
   } = useInterviewStore();
@@ -20,13 +21,16 @@ export function useInterviewFlow() {
   const stt = useTranscription();
   const audio = useAudioStream();
   const timersRef = useRef<number[]>([]);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(
+    null as HTMLAudioElement | null
+  );
   const endCandidateRef = useRef<() => Promise<void>>(() => Promise.resolve());
   const [running, setRunning] = useState(false);
 
   const questions = [
-    "Tell me about yourself.",
-    "Why are you interested in this role?",
+    "This is an AI powered mock interview for iappc, so tell me about yourself",
+    "now can you tell us how comfortable are you with developing programs in react and tailwind",
+    "ok great that is some great insight you look like an ideal candidate. we will be in touch",
   ];
 
   function clearAll() {
@@ -51,108 +55,223 @@ export function useInterviewFlow() {
   }
 
   const startFlow = (name: string, onComplete?: () => void) => {
-    // initialize interview
-    startInterview(name);
-    setRunning(true);
+    // simplified deterministic flow: AI line1 -> candidate 10s -> AI line2 -> end
+    (async () => {
+      startInterview(name);
+      setRunning(true);
 
-    let turnIndex = 0; // 0..3
-
-    const runTurn = () => {
-      if (turnIndex >= 4) {
-        // end
-        clearAll();
-        endInterview();
-        onComplete?.();
-        return;
-      }
-
-      const isAI = turnIndex % 2 === 0; // even: AI
-
-      if (isAI) {
-        // AI turn
-        setTurn("ai");
-        setAiPlaying(true);
-        const q = questions[(turnIndex / 2) % questions.length];
-        // push mocked AI transcript entry (kept for post-session)
-        pushTranscript({ speaker: "ai", text: q, audioDuration: TURN_LENGTH });
-
-        // play audio mock via audio stream helper
-        audio.startStream();
-
-        // schedule end of AI turn
-        const id = window.setTimeout(() => {
-          // stop audio on AI turn end
-          audio.stop();
-          turnIndex += 1;
-          runTurn();
-        }, TURN_LENGTH);
-        timersRef.current.push(id);
-      } else {
-        // Candidate turn: start mic, STT and recording; wait for manual stop
-        setTurn("candidate");
+      // --- AI line 1 ---
+      setTurn("ai");
+      setAiPlaying(true);
+      const q1 = questions[0];
+      pushTranscript({ speaker: "ai", text: q1, audioDuration: TURN_LENGTH });
+      try {
+        await new Promise<void>((resolve) => {
+          const a1 = new Audio("/line1.mp3");
+          audioRef.current = a1;
+          a1.onended = () => resolve();
+          a1.onerror = () => resolve();
+          a1.play().catch(() => resolve());
+        });
+      } finally {
         setAiPlaying(false);
-        // start mic and STT
-        mic.start();
-        if (stt.supported) stt.start();
-        // start MediaRecorder recording if available
-        try {
-          mic.startRecording();
-        } catch (e) {
-          /* no-op */
-        }
-
-        // provide an endCandidate handler that will be invoked by UI
-        endCandidateRef.current = async () => {
+        if (audioRef.current) {
           try {
-            // stop transcription
-            try {
-              stt.stop();
-            } catch (e) {}
-            // stop recording and obtain blob/url
-            const rec = await mic.stopRecording();
-            // stop mic entirely
-            try {
-              mic.stop();
-            } catch (e) {}
-
-            let duration = 0;
-            if (rec && rec.blob && rec.url) {
-              // compute duration by loading audio metadata
-              try {
-                const aud = new Audio(rec.url);
-                await new Promise((res) => {
-                  aud.onloadedmetadata = res;
-                });
-                duration = Math.round((aud.duration || 0) * 1000);
-              } catch (e) {
-                duration = 0;
-              }
-              // push a transcript entry linking the audio blob
-              pushTranscript({
-                speaker: "candidate",
-                text: "",
-                audioDuration: duration,
-                audioUrl: rec.url,
-              });
-            } else {
-              // no recorder data; push a marker transcript
-              pushTranscript({
-                speaker: "candidate",
-                text: "[recording unavailable]",
-                audioDuration: 0,
-              });
-            }
-          } finally {
-            // advance to next turn (AI)
-            turnIndex += 1;
-            runTurn();
-          }
-        };
+            (audioRef.current as any).pause();
+            (audioRef.current as any).src = "";
+          } catch (e) {}
+          audioRef.current = null;
+        }
       }
-    };
 
-    // start the sequence
-    runTurn();
+      // --- Candidate 10s ---
+      setTurn("candidate");
+      setAiPlaying(false);
+      setMicActive(true);
+      try {
+        setTurnTimed("candidate", 10000);
+      } catch (e) {}
+      mic.start();
+      if (stt.supported) stt.start();
+      try {
+        mic.startRecording();
+      } catch (e) {}
+
+      const finishCandidate = async () => {
+        try {
+          stt.stop();
+        } catch (e) {}
+        let rec: any = undefined;
+        try {
+          rec = await Promise.race([
+            mic.stopRecording(),
+            new Promise((res) => setTimeout(() => res(undefined), 2000)),
+          ]);
+        } catch (e) {
+          rec = undefined;
+        }
+        try {
+          mic.stop();
+        } catch (e) {}
+        setMicActive(false);
+
+        let duration = 0;
+        if (rec && rec.blob && rec.url) {
+          try {
+            const aud = new Audio(rec.url);
+            await new Promise((res) => {
+              aud.onloadedmetadata = res;
+            });
+            duration = Math.round((aud.duration || 0) * 1000);
+          } catch (e) {
+            duration = 0;
+          }
+          pushTranscript({
+            speaker: "candidate",
+            text: "",
+            audioDuration: duration,
+            audioUrl: rec.url,
+          });
+        } else {
+          pushTranscript({
+            speaker: "candidate",
+            text: "[recording unavailable]",
+            audioDuration: 0,
+          });
+        }
+      };
+
+      await new Promise((res) => {
+        const id = window.setTimeout(async () => {
+          try {
+            await finishCandidate();
+          } catch (e) {}
+          res(undefined);
+        }, 10000);
+        timersRef.current.push(id);
+      });
+
+      // --- AI line 2 ---
+      setTurn("ai");
+      setAiPlaying(true);
+      const q2 = questions[1];
+      pushTranscript({ speaker: "ai", text: q2, audioDuration: TURN_LENGTH });
+      try {
+        await new Promise<void>((resolve) => {
+          const a2 = new Audio("/line2.mp3");
+          audioRef.current = a2;
+          a2.onended = () => resolve();
+          a2.onerror = () => resolve();
+          a2.play().catch(() => resolve());
+        });
+      } finally {
+        setAiPlaying(false);
+        if (audioRef.current) {
+          try {
+            (audioRef.current as any).pause();
+            (audioRef.current as any).src = "";
+          } catch (e) {}
+          audioRef.current = null;
+        }
+      }
+
+      // --- Candidate 10s ---
+      setTurn("candidate");
+      setAiPlaying(false);
+      setMicActive(true);
+      try {
+        setTurnTimed("candidate", 10000);
+      } catch (e) {}
+      mic.start();
+      if (stt.supported) stt.start();
+      try {
+        mic.startRecording();
+      } catch (e) {}
+
+      const finishCandidate2 = async () => {
+        try {
+          stt.stop();
+        } catch (e) {}
+        let rec: any = undefined;
+        try {
+          rec = await Promise.race([
+            mic.stopRecording(),
+            new Promise((res) => setTimeout(() => res(undefined), 2000)),
+          ]);
+        } catch (e) {
+          rec = undefined;
+        }
+        try {
+          mic.stop();
+        } catch (e) {}
+        setMicActive(false);
+
+        let duration = 0;
+        if (rec && rec.blob && rec.url) {
+          try {
+            const aud = new Audio(rec.url);
+            await new Promise((res) => {
+              aud.onloadedmetadata = res;
+            });
+            duration = Math.round((aud.duration || 0) * 1000);
+          } catch (e) {
+            duration = 0;
+          }
+          pushTranscript({
+            speaker: "candidate",
+            text: "",
+            audioDuration: duration,
+            audioUrl: rec.url,
+          });
+        } else {
+          pushTranscript({
+            speaker: "candidate",
+            text: "[recording unavailable]",
+            audioDuration: 0,
+          });
+        }
+      };
+
+      await new Promise((res) => {
+        const id = window.setTimeout(async () => {
+          try {
+            await finishCandidate2();
+          } catch (e) {}
+          res(undefined);
+        }, 10000);
+        timersRef.current.push(id);
+      });
+
+      // --- AI line 3 ---
+      setTurn("ai");
+      setAiPlaying(true);
+      const q3 = questions[2];
+      pushTranscript({ speaker: "ai", text: q3, audioDuration: TURN_LENGTH });
+      try {
+        await new Promise<void>((resolve) => {
+          const a3 = new Audio("/line3.mp3");
+          audioRef.current = a3;
+          a3.onended = () => resolve();
+          a3.onerror = () => resolve();
+          a3.play().catch(() => resolve());
+        });
+      } finally {
+        setAiPlaying(false);
+        if (audioRef.current) {
+          try {
+            (audioRef.current as any).pause();
+            (audioRef.current as any).src = "";
+          } catch (e) {}
+          audioRef.current = null;
+        }
+      }
+
+      // End
+      clearAll();
+      endInterview();
+      onComplete?.();
+      setRunning(false);
+    })();
   };
 
   const endCandidateTurn = async () => {

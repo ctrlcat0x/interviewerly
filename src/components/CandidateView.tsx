@@ -1,94 +1,191 @@
 "use client";
-import React from "react";
-import { User, Mic } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Mic } from "lucide-react";
 import { useInterviewStore } from "../store/interviewStore";
 
-export default function CandidateView() {
-  const { candidateName, micActive, currentTurn } = useInterviewStore();
-  const { turnStart } = useInterviewStore();
+export const CandidateView: React.FC<{ large?: boolean }> = ({ large }) => {
+  const { candidateName, currentTurn, transcripts, turnStart, turnDuration } =
+    useInterviewStore();
 
-  const [now, setNow] = React.useState(Date.now());
-  React.useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 500);
-    return () => clearInterval(id);
-  }, []);
+  const isCandidateTurn = currentTurn === "candidate";
+
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!isCandidateTurn) return;
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 200);
+    return () => clearInterval(t);
+  }, [isCandidateTurn]);
+
+  let remainingSec: number | null = null;
+  let progress = 0;
+  if (isCandidateTurn && turnStart && turnDuration) {
+    const elapsed = Math.max(0, now - turnStart);
+    const remainingMs = Math.max(0, turnDuration - elapsed);
+    remainingSec = Math.ceil(remainingMs / 1000);
+    progress = Math.min(1, elapsed / turnDuration);
+  }
+
+  const CIRC_R = 45;
+  const CIRC_C = Math.PI * 2 * CIRC_R;
+
+  if (large) {
+    return (
+      <div
+      >
+        <div
+          aria-hidden
+          role="img"
+          className="user-panel"
+          style={{ textAlign: "center" }}
+        >
+          <div className={`ring-wrap ring-user ${isCandidateTurn ? "ring-active" : ""}`}>
+            <div
+              style={{
+                width: 100,
+                height: 100,
+                borderRadius: 50,
+                background: "rgba(16, 185, 129, 0.06)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "white",
+                fontWeight: 700,
+              }}
+              className={`candidate-avatar ${isCandidateTurn ? "pulse-avatar user" : ""}`}
+            >
+              <div>
+                {candidateName ? candidateName.charAt(0).toUpperCase() : "C"}
+              </div>
+            </div>
+            <span className="ring r1" />
+            <span className="ring r2" />
+            <span className="ring r3" />
+          </div>
+          <div
+            style={{ marginTop: 12 }}
+            className={currentTurn === "candidate" ? "user-state" : ""}
+          >
+            {candidateName || "Candidate"}
+          </div>
+        </div>
+        {isCandidateTurn && (
+          <div
+            aria-hidden
+            style={{
+              position: "absolute",
+              right: 10,
+              bottom: 10,
+              width: 36,
+              height: 36,
+              borderRadius: 9999,
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: "rgba(0,0,0,0.45)",
+              backdropFilter: "blur(4px)",
+              border: "1px solid rgba(255,255,255,0.15)",
+              color: "#86efac",
+              boxShadow:
+                "0 0 0 4px rgba(134,239,172,0.12), 0 8px 20px rgba(0,0,0,0.35)",
+            }}
+          >
+            <Mic size={18} />
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
-    <section
-      className="rounded-lg shadow p-6 flex flex-col gap-4 bg-[color:var(--card)]"
-      aria-label="Candidate panel"
-    >
+    <section className="rounded-lg shadow p-6 flex flex-col gap-4 bg-[color:var(--card)] user-panel">
       <div className="flex items-center gap-4">
-        <div
-          className={`p-3 rounded-full bg-[color:var(--fg)] text-[color:var(--bg)] ${micActive ? "pulse-avatar" : ""}`}
-          aria-hidden
-        >
-          <User />
+        <div className={`ring-wrap ring-user ${isCandidateTurn ? "ring-active" : ""}`} aria-hidden>
+          <div
+            className={`p-3 rounded-full bg-[color:var(--fg)] text-[color:var(--bg)] candidate-avatar ${isCandidateTurn ? "pulse-avatar user" : ""}`}
+            style={{ fontSize: "1.25rem", fontWeight: 600 }}
+          >
+            {candidateName ? candidateName.charAt(0).toUpperCase() : "C"}
+          </div>
+          <span className="ring r1" />
+          <span className="ring r2" />
+          <span className="ring r3" />
         </div>
         <div>
-          <h2 className="text-lg font-semibold">
+          <h2
+            className={`text-xl font-semibold ${currentTurn === "candidate" ? "user-state" : ""}`}
+          >
             {candidateName || "Candidate"}
           </h2>
           <div className="flex items-center gap-2 text-sm text-[color:var(--muted)]">
             <span
-              className={`h-2 w-2 rounded-full ${
-                micActive ? "bg-success" : "bg-danger"
-              }`}
+              className={`h-2 w-2 rounded-full ${isCandidateTurn ? "bg-success" : "bg-muted"}`}
             />
-            <span>{micActive ? "Mic active" : "Mic muted"}</span>
-          </div>
-        </div>
-        <div className="ml-auto text-sm text-[color:var(--muted)] flex items-center gap-2">
-          <Mic size={16} />{" "}
-          <div>
-            <div style={{ fontWeight: 600 }}>
-              {currentTurn === "candidate"
-                ? "Your Turn"
-                : currentTurn === "ai"
-                  ? "AI Speaking"
-                  : "Waiting"}
-            </div>
-            <div style={{ fontSize: 12, color: "var(--muted)" }}>
-              {turnStart
-                ? `${Math.max(0, Math.floor((now - (turnStart || 0)) / 1000))}s elapsed`
-                : ""}
-            </div>
+            <span>
+              {isCandidateTurn ? (
+                <span className="flex items-center gap-1">
+                  Recording {remainingSec !== null && `(${remainingSec}s)`}
+                  {isCandidateTurn && turnStart && turnDuration && (
+                    <svg
+                      className="countdown-inline"
+                      viewBox="0 0 100 100"
+                      width="16"
+                      height="16"
+                    >
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="45"
+                        fill="none"
+                        stroke="rgba(255,255,255,0.06)"
+                        strokeWidth="8"
+                      />
+                      <circle
+                        className="progress"
+                        cx="50"
+                        cy="50"
+                        r="45"
+                        fill="none"
+                        strokeWidth="8"
+                        strokeLinecap="round"
+                        strokeDasharray={CIRC_C}
+                        strokeDashoffset={Math.max(0, (1 - progress) * CIRC_C)}
+                      />
+                    </svg>
+                  )}
+                </span>
+              ) : (
+                "Idle"
+              )}
+            </span>
           </div>
         </div>
       </div>
-
-      <div className="h-24 rounded-md bg-[linear-gradient(90deg,var(--card),var(--surface))] flex items-center justify-center">
-        <div className={`wave-mock ${micActive ? "pulse-avatar" : ""}`}>
-          Your mic activity will show here
-        </div>
-      </div>
-
-      {/* Simple progress bar / timer */}
-      <div
-        aria-hidden
-        style={{
-          height: 8,
-          background: "rgba(255,255,255,0.04)",
-          borderRadius: 4,
-          overflow: "hidden",
-        }}
-      >
+      {isCandidateTurn && (
         <div
+          aria-hidden
           style={{
-            height: "100%",
-            width: turnStart
-              ? `${Math.min(100, Math.floor((now - turnStart) / 1000) * 10)}%`
-              : "0%",
-            background: "linear-gradient(90deg,var(--accent),var(--fg))",
-            transition: "width 300ms ease",
+            position: "absolute",
+            right: 10,
+            bottom: 10,
+            width: 36,
+            height: 36,
+            borderRadius: 9999,
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "rgba(0,0,0,0.45)",
+            backdropFilter: "blur(4px)",
+            border: "1px solid rgba(255,255,255,0.15)",
+            color: "#86efac",
+            boxShadow:
+              "0 0 0 4px rgba(134,239,172,0.12), 0 8px 20px rgba(0,0,0,0.35)",
           }}
-        />
-      </div>
-
-      <div className="text-sm text-[color:var(--muted)]">
-        We record audio locally and transcribe in the background for
-        post-session download.
-      </div>
+        >
+          <Mic size={18} />
+        </div>
+      )}
     </section>
   );
-}
+};

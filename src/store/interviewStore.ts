@@ -55,12 +55,39 @@ export const useInterviewStore = create<InterviewState>(
         currentTurn: "ai",
       })),
     endInterview: () =>
-      set(() => ({
-        isActive: false,
-        currentTurn: "none",
-        aiPlaying: false,
-        micActive: false,
-      })),
+      set((state: any) => {
+        // Revoke any blob object URLs created during the session to avoid memory leaks
+        try {
+          (state.transcripts || []).forEach((t: any) => {
+            if (
+              t &&
+              t.audioUrl &&
+              typeof t.audioUrl === "string" &&
+              t.audioUrl.startsWith("blob:")
+            ) {
+              try {
+                URL.revokeObjectURL(t.audioUrl);
+              } catch (e) {
+                /* ignore */
+              }
+            }
+          });
+        } catch (e) {
+          // ignore
+        }
+        // Also clear audioUrl references so GC can reclaim
+        const cleared = (state.transcripts || []).map((t: any) => ({
+          ...t,
+          audioUrl: undefined,
+        }));
+        return {
+          isActive: false,
+          currentTurn: "none",
+          aiPlaying: false,
+          micActive: false,
+          transcripts: cleared,
+        };
+      }),
     pushTranscript: (entry: {
       speaker: "ai" | "candidate";
       text: string;

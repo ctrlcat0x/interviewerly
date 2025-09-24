@@ -1,6 +1,5 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { Play, Pause, Download } from "lucide-react";
 import { useAudioStream } from "../hooks/useAudioStream";
 import { useInterviewFlow } from "../hooks/useInterviewFlow";
 import { useInterviewStore } from "../store/interviewStore";
@@ -12,11 +11,8 @@ export default function Controls() {
   const { startFlow, stopFlow, running, endCandidateTurn } = useInterviewFlow();
   const {
     isActive,
-    startInterview,
     endInterview,
     currentTurn,
-    transcripts,
-    setTurn,
   } = useInterviewStore();
   const [name, setName] = useState("");
   const [ended, setEnded] = useState(false);
@@ -28,22 +24,6 @@ export default function Controls() {
       setEnded(true);
     }
   }, [currentTurn]);
-
-  // space toggles pause/play
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.code === "Space") {
-        e.preventDefault();
-        if (isActive) {
-          stop();
-        } else {
-          resume();
-        }
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [isActive]);
 
   const handleStart = () => {
     if (!name.trim()) return toast.error("Please enter your name");
@@ -76,39 +56,19 @@ export default function Controls() {
             className="btn btn-primary"
             aria-label="Start Interview"
           >
-            <Play size={16} /> Start
+            Start
           </button>
         </div>
       )}
 
       {isActive && (
         <>
-          <button onClick={() => stop()} className="btn" aria-label="Pause AI">
-            <Pause size={16} />
-          </button>
           <button
-            onClick={() => resume()}
-            className="btn"
-            aria-label="Resume AI"
-          >
-            <Play size={16} />
-          </button>
-          {/* If it's candidate turn, show Stop Answer control */}
-          {currentTurn === "candidate" && (
-            <button
-              onClick={() => endCandidateTurn()}
-              className="btn btn-primary"
-              aria-label="Stop Answer"
-            >
-              Stop Answer
-            </button>
-          )}
-          <button
-            onClick={handleEnd}
+            onClick={() => handleEnd()}
             className="btn btn-danger"
             aria-label="End Session"
           >
-            End
+            End Now
           </button>
         </>
       )}

@@ -1,0 +1,102 @@
+/* Interview panel components styling */
+.ai-panel,
+.user-panel {
+  --panel-bg: rgba(255, 255, 255, 0.03);
+  background: var(--panel-bg);
+  border-radius: 16px;
+  padding: 1.5rem;
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Panel states and accents */
+.ai-panel {
+  --panel-bg: rgba(49, 46, 129, 0.35); /* indigo-900 tint */
+  background: linear-gradient(180deg, rgba(67,56,202,0.18), rgba(17,24,39,0.25));
+  border: 1px solid rgba(147, 197, 253, 0.25);
+}
+
+.user-panel {
+  --panel-bg: rgba(22, 101, 52, 0.28); /* emerald tint */
+  background: linear-gradient(180deg, rgba(16,185,129,0.14), rgba(17,24,39,0.22));
+  border: 1px solid rgba(134, 239, 172, 0.25);
+}
+
+/* Avatar component */
+.avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #111827;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.25rem;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.avatar-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+/* Panel header layout */
+.avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* State indicators */
+.ai-state,
+.user-state {
+  font-weight: 700;
+}
+
+.ai-state {
+  color: var(--ai-border);
+}
+
+.user-state {
+  color: var(--user-border);
+}
+
+/* Countdown overlay */
+.countdown-svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.countdown-svg circle {
+  transition: stroke-dashoffset 200ms ease;
+}
+
+.countdown-svg circle.progress {
+  stroke: currentColor;
+}
+
+/* Status animations */
+.pulse-avatar {
+  transition: all 200ms ease;
+}
+
+.pulse-avatar.ai {
+  box-shadow: 0 0 0 10px rgba(147, 197, 253, 0.12);
+  transform: translateY(-1px);
+}
+
+.pulse-avatar.user {
+  box-shadow: 0 0 0 10px rgba(134, 239, 172, 0.12);
+  transform: translateY(-1px);
+}
+
+/* Corner mic overlay styles moved inline in JSX */
