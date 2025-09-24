@@ -141,7 +141,7 @@ Used Copilot to write the outlined documentation for the project.
 
 ## Optional Demo
 
- Watch the [Demo video](https://example.com/demo.mp4) for quick overview.
+ Watch the [Demo video](https://interviewerly.vercel.app/demo.mp4) for quick overview.
 
  Shows full flow—start, AI prompt playback, candidate recording/transcription (hidden), and transcript download.
 
