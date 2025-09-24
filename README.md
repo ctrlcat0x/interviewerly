@@ -1,3 +1,43 @@
+# Interviewerly - AI-Assisted Interview Simulation
+
+Interviewerly is a frontend-only Next.js app that simulates a live interview between an AI interviewer and a human candidate. It uses mocked streamed AI audio, client-side microphone capture, and browser Web Speech API transcription (transcripts are kept hidden during sessions and downloadable at the end).
+
+Overview
+
+- Next.js App Router + React + TypeScript
+- Tailwind CSS for styling
+- Zustand for simple state
+- Mocked AI audio via local file playback (Howler + Web Audio principles)
+- Real-time STT via browser Web Speech API
+
+Architecture & Approach
+
+- Audio streaming: Local `public/interview-question.mp3` is played sequentially to simulate streamed audio. See `src/hooks/useAudioStream.ts`.
+- STT: Browser-native `SpeechRecognition` (Web Speech API) collects interim and final results and stores them in memory. See `src/hooks/useTranscription.ts`.
+- Storage: Transcripts are stored in-memory (Zustand). At session end the app generates `interviewerly-transcript.json` and `interviewerly-transcript.txt` for download.
+
+Setup
+
+1. Clone repo.
+2. npm install
+3. Copy `.env.example` to `.env.local` (no keys required)
+4. Add a sample MP3 to `public/interview-question.mp3` (a short voice clip) — this repo includes a placeholder reference.
+5. npm run dev
+6. Open http://localhost:3000
+
+Notes
+
+- STT works best in Chromium-based browsers (Chrome). Some browsers do not support the Web Speech API.
+- This is a frontend-only mock; the audio stream is simulated locally.
+
+Known limitations & future work
+
+- Web Speech accuracy and availability depends on the browser.
+- Replace mock stream with a real WebSocket audio backend for true streaming.
+- Add persistent session storage and server-side processing for transcripts.
+
+AI Assistance
+This project used code-generation tools to scaffold boilerplate (hooks and components) and was reviewed and adjusted manually.
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
